@@ -1,0 +1,176 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+
+const questions = [
+  {
+    q: "데이트 약속이 생겼을 때 나는?",
+    a: [
+      { text: "미리 계획 꼼꼼히 세운다", type: "planner" },
+      { text: "그날 기분 따라 정한다", type: "free" },
+    ],
+  },
+  {
+    q: "연락 스타일은?",
+    a: [
+      { text: "자주 연락해야 안심", type: "secure" },
+      { text: "적당한 거리 중요", type: "independent" },
+    ],
+  },
+  {
+    q: "갈등이 생기면?",
+    a: [
+      { text: "바로 이야기한다", type: "direct" },
+      { text: "시간 두고 생각한다", type: "calm" },
+    ],
+  },
+  {
+    q: "이상적인 데이트는?",
+    a: [
+      { text: "특별한 이벤트", type: "romantic" },
+      { text: "편안한 일상", type: "cozy" },
+    ],
+  },
+  {
+    q: "연애에서 가장 중요한 건?",
+    a: [
+      { text: "안정감", type: "secure" },
+      { text: "설렘", type: "romantic" },
+    ],
+  },
+];
+
+export default function LoveStyleApp() {
+  const [step, setStep] = useState(0);
+  const [answers, setAnswers] = useState([]);
+
+  const handleAnswer = (type) => {
+    setAnswers((prev) => [...prev, type]);
+    setStep((prev) => prev + 1);
+  };
+
+  const getResult = () => {
+    if (answers.length === 0) return null;
+
+    const count = {};
+    answers.forEach((a) => {
+      count[a] = (count[a] || 0) + 1;
+    });
+
+    const top = Object.keys(count).reduce((a, b) =>
+      count[a] > count[b] ? a : b
+    );
+
+    switch (top) {
+      case "romantic":
+        return {
+          title: "로맨틱형",
+          desc: "설렘과 이벤트를 중요하게 생각하는 타입",
+          match: "안정적인 사람과 잘 맞아요 💕",
+        };
+      case "secure":
+        return {
+          title: "안정형",
+          desc: "편안하고 안정적인 관계를 선호",
+          match: "로맨틱한 사람과 잘 어울려요 💖",
+        };
+      case "independent":
+        return {
+          title: "독립형",
+          desc: "자유와 개인 시간을 중요하게 생각",
+          match: "서로 존중하는 스타일이 좋아요 💫",
+        };
+      default:
+        return {
+          title: "균형형",
+          desc: "상황에 따라 유연하게 대처",
+          match: "어떤 스타일과도 잘 맞아요 ✨",
+        };
+    }
+  };
+
+  const result = getResult();
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      display: "flex",
+      justifyContent: "center",
+      alignItems: "center",
+      background: "#ffe4ec",
+      padding: "20px"
+    }}>
+      <div style={{
+        width: "100%",
+        maxWidth: "400px",
+        background: "white",
+        borderRadius: "20px",
+        padding: "24px",
+        boxShadow: "0 10px 30px rgba(0,0,0,0.1)",
+        textAlign: "center"
+      }}>
+
+        {step < questions.length ? (
+          <motion.div
+            key={step}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+          >
+            <h2 style={{ fontSize: "18px", marginBottom: "16px" }}>
+              {questions[step].q}
+            </h2>
+
+            {questions[step].a.map((ans, i) => (
+              <button
+                key={i}
+                onClick={() => handleAnswer(ans.type)}
+                style={{
+                  width: "100%",
+                  padding: "12px",
+                  marginBottom: "10px",
+                  borderRadius: "12px",
+                  border: "none",
+                  background: "#ff9eb5",
+                  color: "white",
+                  cursor: "pointer"
+                }}
+              >
+                {ans.text}
+              </button>
+            ))}
+          </motion.div>
+        ) : (
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+          >
+            <h2 style={{ fontSize: "22px", marginBottom: "10px" }}>
+              💖 {result?.title}
+            </h2>
+            <p>{result?.desc}</p>
+            <p style={{ fontWeight: "bold", marginTop: "8px" }}>
+              👉 {result?.match}
+            </p>
+
+            <button
+              onClick={() => {
+                setStep(0);
+                setAnswers([]);
+              }}
+              style={{
+                marginTop: "16px",
+                padding: "10px 16px",
+                borderRadius: "10px",
+                border: "none",
+                background: "#ff6f91",
+                color: "white",
+                cursor: "pointer"
+              }}
+            >
+              다시하기
+            </button>
+          </motion.div>
+        )}
+      </div>
+    </div>
+  );
+}
